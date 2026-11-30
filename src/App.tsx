@@ -29,9 +29,10 @@ import {
     fetchBlogPosts,
     fetchCategories,
     fetchMusicEvents,
-    // fetchReaderMe,
-    // logoutReader,
+    fetchHighlights,
 } from "./features/blog/services/blogApi";
+
+import type { ApiHighlight } from "./features/blog/services/blogApi";
 
 import {
   adaptBlogPosts,
@@ -56,6 +57,8 @@ export default function App() {
     useState<BlogCategory[]>(BLOG_CATEGORIES);
   const [upcomingEvents, setUpcomingEvents] =
     useState<MusicEvent[]>(UPCOMING_EVENTS);
+
+  const [highlights, setHighlights] = useState<ApiHighlight[]>([]);
 
   const selectedPost = slug
     ? posts.find((post) => post.slug === slug) ?? null
@@ -116,6 +119,22 @@ export default function App() {
         }
       }
     };
+
+    // Load independent homepage highlights
+    fetchHighlights()
+      .then((data) => {
+        if (isMounted) {
+          setHighlights(data);
+          console.log("Highlights loaded successfully from Django API.");
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to load homepage highlights:", error);
+
+        if (isMounted) {
+          setHighlights([]);
+        }
+      });
 
     loadBlogData();
 
@@ -306,6 +325,7 @@ export default function App() {
                   categories={categories}
                   upcomingEvents={upcomingEvents}
                   selectedCategory={selectedCategory}
+                  highlights={highlights}
                   onSelectCategory={setSelectedCategory}
                   onSelectPost={handleSelectPost}
                   searchTerm={searchTerm}

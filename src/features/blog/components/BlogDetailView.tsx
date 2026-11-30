@@ -866,7 +866,8 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <h4 className="text-sm sm:text-base font-bold text-slate-900">Iktaraa</h4>
+                        {/* <h4 className="text-sm sm:text-base font-bold text-slate-900">Iktaraa</h4> */}
+                        <h4 className="text-sm sm:text-base font-bold text-slate-900">{post.author.name}</h4>
                         <span className="w-4 h-4 rounded-full bg-teal-600 text-white flex items-center justify-center text-[10px]" title="Official Publication">
                           ✓
                         </span>

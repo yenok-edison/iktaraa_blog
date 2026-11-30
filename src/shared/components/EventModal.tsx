@@ -1,134 +1,176 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import type { MusicEvent } from "../../features/blog/data/blogs.ts";
-import { X, Calendar, MapPin, Clock, CheckCircle2, Ticket, Users } from "lucide-react";
+import {
+  X,
+  Calendar,
+  MapPin,
+  Clock,
+  Ticket,
+  Users,
+  ArrowUpRight,
+} from "lucide-react";
 
 interface EventModalProps {
   event: MusicEvent | null;
   onClose: () => void;
-  onConfirm: (eventTitle: string, attendeeName: string) => void;
+  /** No longer used: registration now happens on the event's own page. Kept optional so existing callers still compile. */
+  onConfirm?: (eventTitle: string, attendeeName: string) => void;
 }
 
-export const EventModal: React.FC<EventModalProps> = ({
-  event,
-  onClose,
-  onConfirm,
-}) => {
-  const [attendeeName, setAttendeeName] = useState("");
-  const [attendeePhone, setAttendeePhone] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+/**
+ * Resolves the registration link from the event record.
+ * Checks the common field names; tell me the real one and this can be simplified.
+ */
+const getEventLink = (event: MusicEvent): string | undefined => {
+  const e = event as MusicEvent & {
+    url?: string;
+    link?: string;
+    registerUrl?: string;
+    registrationUrl?: string;
+    ticketUrl?: string;
+  };
+  return (
+    e.registrationUrl || e.registerUrl || e.ticketUrl || e.link || e.url || undefined
+  );
+};
+
+const DetailRow: React.FC<{
+  icon: React.ReactNode;
+  label: string;
+  children: React.ReactNode;
+}> = ({ icon, label, children }) => (
+  <div className="flex items-start gap-3.5">
+    <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#23a2b3]">
+      {icon}
+    </span>
+    <div className="min-w-0">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        {label}
+      </p>
+      <p className="text-sm font-semibold leading-snug text-[#22203e]">
+        {children}
+      </p>
+    </div>
+  </div>
+);
+
+export const EventModal: React.FC<EventModalProps> = ({ event, onClose }) => {
+  // Close on Escape
+  useEffect(() => {
+    if (!event) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [event, onClose]);
 
   if (!event) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!attendeeName.trim()) return;
-    setSubmitted(true);
-    onConfirm(event.title, attendeeName);
-    setTimeout(() => {
-      onClose();
-      setSubmitted(false);
-      setAttendeeName("");
-      setAttendeePhone("");
-    }, 2000);
-  };
+  const link = getEventLink(event);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in">
-      <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6">
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 transition-colors"
-          aria-label="Close modal"
-        >
-          <X className="w-4 h-4" />
-        </button>
-
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#22203e]/70 p-4 backdrop-blur-xs animate-in fade-in"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="event-modal-title"
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white"
+      >
         {/* Header */}
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
-            <Ticket className="w-3.5 h-3.5" />
-            <span>Masterclass & Live Event RSVP</span>
-          </div>
-          <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
+        <div className="relative bg-[#22203e] px-6 pb-7 pt-6 sm:px-8 sm:pt-8">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="absolute right-4 top-4 rounded-full border border-white/15 bg-white/10 p-2 text-slate-200 transition-colors hover:bg-white/20 hover:text-white cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#7fd6e0]">
+            <Ticket className="h-3.5 w-3.5" />
+            Upcoming event
+          </span>
+
+          <h3
+            id="event-modal-title"
+            className="mt-4 pr-8 text-2xl font-bold leading-tight tracking-tight text-white"
+          >
             {event.title}
           </h3>
-          <p className="text-xs text-slate-500">{event.city} • {event.genre}</p>
+
+          <p className="mt-2 text-sm font-medium text-slate-300">
+            {event.city}
+            {event.genre ? ` · ${event.genre}` : ""}
+          </p>
         </div>
 
-        {/* Event Details Card */}
-        <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-2.5 text-xs text-slate-700">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-teal-600 shrink-0" />
-            <span className="font-semibold">{event.date}</span>
-            <span className="text-slate-400">•</span>
-            <Clock className="w-3.5 h-3.5 text-slate-400" />
-            <span>{event.time}</span>
+        {/* Details */}
+        <div className="space-y-5 px-6 py-6 sm:px-8">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <DetailRow icon={<Calendar className="h-4 w-4" />} label="Date">
+              {event.date}
+            </DetailRow>
+            <DetailRow icon={<Clock className="h-4 w-4" />} label="Time">
+              {event.time}
+            </DetailRow>
           </div>
-          <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-rose-500 shrink-0" />
-            <span>{event.location}</span>
-          </div>
-          <div className="flex items-center justify-between pt-2 border-t border-slate-200">
-            <span className="font-bold text-slate-900">Pass Price:</span>
-            <span className="text-sm font-extrabold text-rose-600">{event.price}</span>
-          </div>
-        </div>
 
-        {/* Confirmation or Form */}
-        {submitted ? (
-          <div className="p-6 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-center space-y-2">
-            <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-            <h4 className="font-bold text-base">Pass Reserved Successfully!</h4>
-            <p className="text-xs text-emerald-700">
-              We have reserved your spot for <strong>{event.title}</strong>. An SMS confirmation will be sent shortly.
-            </p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={attendeeName}
-                  onChange={(e) => setAttendeeName(e.target.value)}
-                  placeholder="e.g. Sreya Narayanan"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-              </div>
+          <DetailRow icon={<MapPin className="h-4 w-4" />} label="Venue">
+            {event.location}
+          </DetailRow>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  WhatsApp / Phone Number
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={attendeePhone}
-                  onChange={(e) => setAttendeePhone(e.target.value)}
-                  placeholder="+91 98765 43210"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-              </div>
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 px-4 py-3.5">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Pass price
+              </p>
+              <p className="text-lg font-bold text-[#22203e]">{event.price}</p>
             </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <span className="text-[11px] text-slate-500">
+            {event.spotsLeft !== undefined && event.spotsLeft !== null && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e34060]/10 px-3 py-1.5 text-xs font-semibold text-[#e34060]">
+                <Users className="h-3.5 w-3.5" />
                 Only {event.spotsLeft} seats left
               </span>
-              <button
-                type="submit"
-                className="px-6 py-2.5 rounded-xl bg-[#189BA3] hover:bg-[#147e85] active:scale-95 text-white font-bold text-xs shadow-md shadow-teal-200 transition-all cursor-pointer"
+            )}
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center sm:justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full border border-slate-200 px-6 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:text-[#22203e] cursor-pointer"
+            >
+              Close
+            </button>
+
+            {link ? (
+              <a
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e34060] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#cf3454]"
               >
-                Confirm Spot
+                Register for this event
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-full bg-slate-200 px-6 py-2.5 text-sm font-semibold text-slate-500"
+              >
+                Registration link coming soon
               </button>
-            </div>
-          </form>
-        )}
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from "react";
-// import { BlogPost, BlogCategory, MusicEvent } from "../data/blogs.ts";
 import { AnimatedHighlights } from "./AnimatedHighlights.tsx";
 import { BlogCard } from "./BlogCard.tsx";
 import { BlogFilters, SortOption, DateFilterOption } from "./BlogFilters.tsx";
@@ -9,12 +8,13 @@ import type {
   BlogCategory,
   MusicEvent,
 } from "../types/blog";
-
+import type { ApiHighlight } from "../services/blogApi";
 
 interface BlogListViewProps {
   posts: BlogPost[];
   categories: BlogCategory[];
   upcomingEvents: MusicEvent[];
+  highlights: ApiHighlight[];
   selectedCategory: string;
   onSelectCategory: (categoryId: string) => void;
   onSelectPost: (post: BlogPost) => void;
@@ -33,6 +33,7 @@ export const BlogListView: React.FC<BlogListViewProps> = ({
   categories,
   upcomingEvents,
   selectedCategory,
+  highlights,
   onSelectCategory,
   onSelectPost,
   searchTerm,
@@ -60,12 +61,10 @@ export const BlogListView: React.FC<BlogListViewProps> = ({
 
   // Calculate the number of blogs in each category
   const categoriesWithCounts = useMemo(() => {
-      return categories.map((category) => ({
-          ...category,
-          count: posts.filter(
-              (post) => post.category === category.name
-          ).length,
-      }));
+    return categories.map((category) => ({
+      ...category,
+      count: posts.filter((post) => post.category === category.name).length,
+    }));
   }, [categories, posts]);
 
   // Filtered & sorted posts computation
@@ -134,11 +133,6 @@ export const BlogListView: React.FC<BlogListViewProps> = ({
       });
   }, [posts, selectedCategory, searchTerm, selectedTag, dateFilter, sortBy, categories]);
 
-  // Highlights list
-  const highlightPosts = useMemo(() => {
-    return posts.filter((p) => p.isHighlight || p.isTrending);
-  }, [posts]);
-
   const hasActiveFilters =
     selectedCategory !== "all" ||
     sortBy !== "newest" ||
@@ -154,164 +148,177 @@ export const BlogListView: React.FC<BlogListViewProps> = ({
     onClearSearch();
   };
 
-  const selectedCategoryObj = categories.find((c) => c.id === selectedCategory) || categories[0];
+  const selectedCategoryObj =
+    categories.find((c) => c.id === selectedCategory) || categories[0];
+
+  const filtersPanel = (
+    <BlogFilters
+      sortBy={sortBy}
+      onSortChange={setSortBy}
+      dateFilter={dateFilter}
+      onDateFilterChange={setDateFilter}
+      selectedTag={selectedTag}
+      onTagChange={setSelectedTag}
+      availableTags={availableTags}
+      totalResultsCount={filteredPosts.length}
+      onResetFilters={handleResetFilters}
+      hasActiveFilters={hasActiveFilters}
+      onSubscribe={onSubscribe}
+    />
+  );
+
+  const highlightsPanel = (
+    <AnimatedHighlights
+      highlights={highlights}
+      upcomingEvents={upcomingEvents}
+      onEventClick={onEventClick}
+    />
+  );
 
   return (
     <section className="pt-4 sm:pt-6 pb-16 max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
-      {/* SECTION HEADER: Matches exact pastel background, font, and #e34060 color */}
-      <div className="mb-8 sm:mb-10 text-center space-y-4 bg-gradient-to-r from-[#F2F7E9] via-[#FAF7ED] to-[#FDF1F3] border border-slate-200/80 rounded-3xl p-6 sm:p-10 shadow-2xs">
-        <h1 className="text-2xl sm:text-3xl lg:text-[36px] font-bold text-[#23a2b3] tracking-tight leading-tight">
-          Explore Music Knowledge & Masterclasses
-        </h1>
-
-        <p className="text-[15px] sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
-          Inspire music learners across the globe with your skills. Verified instrument teardowns, maestro raga tutorials, and concert guides —{" "}
-          <span className="text-[#e34060] font-semibold hover:underline cursor-pointer">
-            Become a contributor
+      {/* HERO */}
+      <div className="relative isolate overflow-hidden mb-8 sm:mb-10 rounded-3xl bg-[#22203e] border border-white/10 ">
+        <div className="mx-auto max-w-4xl px-5 py-10 sm:px-10 sm:py-14 flex flex-col items-center text-center gap-5">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#7fd6e0]">
+            <Music2 className="h-3.5 w-3.5" />
+            Music Knowledge Hub
           </span>
-        </p>
 
-        {/* Category Pill Buttons */}
-        <div className="flex items-center justify-center flex-wrap gap-2.5 pt-2">
-          {categoriesWithCounts.map((cat) => {
-          // {categories.map((cat) => {
-            const isSelected = selectedCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => onSelectCategory(cat.id)}
-                className={`px-4 sm:px-5 py-2 rounded-full text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-2xs ${
-                  isSelected
-                    ? "bg-[#e34060] text-white shadow-sm shadow-[#e34060]/25 scale-105"
-                    : "bg-white text-slate-700 hover:text-[#e34060] hover:border-[#e34060]/40 border border-slate-200/90"
-                }`}
-              >
-                <span>{cat.name}</span>
-                <span
-                  className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-                    isSelected ? "bg-white/25 text-white" : "bg-slate-100 text-slate-600"
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.15] text-white">
+            Explore Music Knowledge{" "}
+            <span className="text-[#23a2b3]">&amp; Masterclasses</span>
+          </h1>
+
+          <p className="max-w-2xl text-[15px] sm:text-base leading-relaxed text-slate-300">
+            Inspire music learners across the globe with your skills. Verified
+            instrument teardowns, maestro raga tutorials, and concert guides.
+          </p>
+
+          <button
+            type="button"
+            className="inline-flex items-center gap-2 rounded-full bg-[#e34060] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#cf3454] cursor-pointer"
+          >
+            Become a contributor
+          </button>
+
+          {/* Category pills */}
+          <div className="mt-2 flex w-full flex-wrap items-center justify-center gap-2.5 border-t border-white/10 pt-6">
+            {categoriesWithCounts.map((cat) => {
+              const isSelected = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => onSelectCategory(cat.id)}
+                  aria-pressed={isSelected}
+                  className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-all cursor-pointer border ${
+                    isSelected
+                      ? "bg-[#e34060] border-[#e34060] text-white shadow-md shadow-[#e34060]/30"
+                      : "bg-white/5 border-white/15 text-slate-200 hover:bg-white/10 hover:border-white/30 hover:text-white"
                   }`}
                 >
-                  {cat.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Active search notification banner if search query is active */}
-        {searchTerm && (
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-rose-200 text-slate-800 text-sm font-semibold animate-in fade-in mt-1 shadow-2xs">
-            <Search className="w-4 h-4 text-[#e34060]" />
-            <span>
-              Searching for: <span className="underline font-bold text-[#e34060]">"{searchTerm}"</span>
-            </span>
-            <button
-              onClick={onClearSearch}
-              className="p-1 rounded-full hover:bg-rose-50 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+                  <span>{cat.name}</span>
+                  <span
+                    className={`min-w-[1.5rem] rounded-full px-2 py-0.5 text-center text-xs font-bold ${
+                      isSelected
+                        ? "bg-white/25 text-white"
+                        : "bg-white/10 text-slate-200"
+                    }`}
+                  >
+                    {cat.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        )}
+
+          {/* Active search banner */}
+          {searchTerm && (
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-sm font-medium text-slate-100 animate-in fade-in">
+              <Search className="h-4 w-4 shrink-0 text-[#e34060]" />
+              <span className="truncate">
+                Searching for:{" "}
+                <span className="font-bold text-white">"{searchTerm}"</span>
+              </span>
+              <button
+                onClick={onClearSearch}
+                aria-label="Clear search"
+                className="rounded-full p-1 text-slate-300 transition-colors hover:bg-white/15 hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* MOBILE TOGGLE BUTTONS FOR FILTERS & HIGHLIGHTS */}
-      <div className="lg:hidden flex items-center justify-between gap-3 mb-6">
+      {/* MOBILE TOGGLES */}
+      <div className="lg:hidden mb-6 grid grid-cols-2 gap-3">
         <button
           onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
-          className="flex-1 py-3 px-4 rounded-xl bg-white border border-slate-200 text-slate-800 text-sm font-bold flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
+          className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-800 shadow-sm cursor-pointer"
         >
-          <SlidersHorizontal className="w-4 h-4 text-teal-600" />
+          <SlidersHorizontal className="h-4 w-4 text-[#23a2b3]" />
           <span>{mobileFilterOpen ? "Close Filters" : "Filters & Sort"}</span>
           {hasActiveFilters && (
-            <span className="w-2 h-2 rounded-full bg-rose-500" />
+            <span className="h-2 w-2 rounded-full bg-[#e34060]" />
           )}
         </button>
 
         <button
           onClick={() => setMobileHighlightsOpen(!mobileHighlightsOpen)}
-          className="flex-1 py-3 px-4 rounded-xl bg-white border border-slate-200 text-slate-800 text-sm font-bold flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
+          className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-800 shadow-sm cursor-pointer"
         >
-          <Sparkles className="w-4 h-4 text-rose-500" />
+          <Sparkles className="h-4 w-4 text-[#e34060]" />
           <span>{mobileHighlightsOpen ? "Hide Highlights" : "View Highlights"}</span>
         </button>
       </div>
 
-      {/* Mobile Drawer: Filters */}
+      {/* Mobile drawers */}
       {mobileFilterOpen && (
         <div className="lg:hidden mb-6 animate-in slide-in-from-top-2">
-          <BlogFilters
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            dateFilter={dateFilter}
-            onDateFilterChange={setDateFilter}
-            selectedTag={selectedTag}
-            onTagChange={setSelectedTag}
-            availableTags={availableTags}
-            totalResultsCount={filteredPosts.length}
-            onResetFilters={handleResetFilters}
-            hasActiveFilters={hasActiveFilters}
-            onSubscribe={onSubscribe}
-          />
+          {filtersPanel}
         </div>
       )}
-
-      {/* Mobile Drawer: Highlights */}
       {mobileHighlightsOpen && (
         <div className="lg:hidden mb-6 animate-in slide-in-from-top-2">
-          <AnimatedHighlights
-            highlightPosts={highlightPosts}
-            upcomingEvents={upcomingEvents}
-            onSelectPost={onSelectPost}
-            onEventClick={onEventClick}
-          />
+          {highlightsPanel}
         </div>
       )}
 
-      {/* 3-COLUMN RESPONSIVE LAYOUT (Left: Filters, Center: Blogs, Right: Highlights) */}
-      <div className="flex flex-col lg:flex-row gap-6 xl:gap-8 items-start">
-        {/* LEFT COLUMN: FILTERS & SORT */}
-        <div className="hidden lg:block w-[220px] xl:w-[250px] shrink-0 sticky top-24">
-          <BlogFilters
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            dateFilter={dateFilter}
-            onDateFilterChange={setDateFilter}
-            selectedTag={selectedTag}
-            onTagChange={setSelectedTag}
-            availableTags={availableTags}
-            totalResultsCount={filteredPosts.length}
-            onResetFilters={handleResetFilters}
-            hasActiveFilters={hasActiveFilters}
-            onSubscribe={onSubscribe}
-          />  
-        </div>
+      {/* 3-COLUMN LAYOUT: Filters | Feed | Highlights */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[250px_minmax(0,1fr)_350px] xl:gap-8">
+        {/* LEFT: FILTERS */}
+        <aside className="hidden lg:block sticky top-24 self-start">
+          {filtersPanel}
+        </aside>
 
-        {/* MIDDLE COLUMN: BLOG BOXES (MAX EXPANSIVE CENTER VIEW) */}
-        <div className="flex-1 min-w-0 space-y-6">
-          {/* Status Header for Middle Stream */}
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2.5">
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                {selectedCategoryObj.name}
+        {/* CENTER: FEED */}
+        <div className="min-w-0 space-y-5">
+          {/* Status bar */}
+          <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex items-center gap-3">
+              <span className="h-6 w-1 rounded-full bg-[#e34060]" />
+              <h3 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+                {selectedCategoryObj?.name}
               </h3>
-              <span className="text-xs sm:text-sm px-3 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">
-                {filteredPosts.length} {filteredPosts.length === 1 ? "story" : "stories"}
+              <span className="rounded-full bg-slate-100 px-3 py-0.5 text-xs font-bold text-slate-700 sm:text-sm">
+                {filteredPosts.length}{" "}
+                {filteredPosts.length === 1 ? "story" : "stories"}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 font-medium">
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500 sm:text-sm">
               <span>Sorted by:</span>
-              <span className="font-bold text-slate-800 capitalize">
-                {sortBy.replace("_", " ")}
+              <span className="font-bold capitalize text-[#22203e]">
+                {sortBy.replace(/_/g, " ")}
               </span>
             </div>
           </div>
 
-          {/* Blog Cards Feed - Wide, cinema-style 2-column cards */}
+          {/* Cards */}
           {filteredPosts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               {filteredPosts.map((post) => (
                 <BlogCard
                   key={post.id}
@@ -325,20 +332,20 @@ export const BlogListView: React.FC<BlogListViewProps> = ({
               ))}
             </div>
           ) : (
-            /* Empty State */
-            <div className="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-2xs space-y-4">
-              <div className="w-16 h-16 rounded-2xl bg-teal-50 text-[#189BA3] flex items-center justify-center mx-auto shadow-2xs">
-                <Music2 className="w-8 h-8 text-[#189BA3]" />
+            <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm sm:p-14">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 shadow-sm">
+                <Music2 className="h-8 w-8 text-[#189BA3]" />
               </div>
               <h4 className="text-xl font-bold text-slate-900">
                 No stories match your filters
               </h4>
-              <p className="text-sm text-slate-500 max-w-sm mx-auto leading-relaxed">
-                Try adjusting your search keywords, clearing selected topic tags, or browsing "All Categories".
+              <p className="mx-auto max-w-sm text-sm leading-relaxed text-slate-500">
+                Try adjusting your search keywords, clearing selected topic
+                tags, or browsing "All Categories".
               </p>
               <button
                 onClick={handleResetFilters}
-                className="px-6 py-3 rounded-full bg-[#189BA3] hover:bg-[#147e85] text-white font-bold text-sm shadow-md transition-all cursor-pointer"
+                className="rounded-full bg-[#189BA3] px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-[#147e85] cursor-pointer"
               >
                 Reset All Filters
               </button>
@@ -346,16 +353,14 @@ export const BlogListView: React.FC<BlogListViewProps> = ({
           )}
         </div>
 
-        {/* RIGHT COLUMN: BLOG HIGHLIGHTS */}
-        <div className="hidden lg:block w-[320px] xl:w-[350px] shrink-0 sticky top-24">
-          <AnimatedHighlights
-            highlightPosts={highlightPosts}
-            upcomingEvents={upcomingEvents}
-            onSelectPost={onSelectPost}
-            onEventClick={onEventClick}
-          />
-        </div>
+        {/* RIGHT: HIGHLIGHTS (xl and up) */}
+        <aside className="hidden xl:block sticky top-24 self-start">
+          {highlightsPanel}
+        </aside>
       </div>
+
+      {/* Highlights for lg screens (no room for 3rd column): shown below feed */}
+      <div className="hidden lg:block xl:hidden mt-8">{highlightsPanel}</div>
     </section>
   );
 };

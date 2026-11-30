@@ -162,14 +162,14 @@ export function adaptBlogPost(apiPost: ApiPost): BlogPost {
         trendingRank: post.trending_rank ?? undefined,
 
         audioSnippet: audio
-            ? {
-                title: toText(audio.title),
-                artist: toText(audio.artist),
-                duration: formatDuration(audio.duration_seconds),
-                genre: toText(audio.genre),
-                src: toText(audio.media.url),
-            }
-            : undefined,
+        ? {
+            title: toText(audio.title),
+            artist: toText(audio.artist),
+            duration: formatDuration(audio.duration_seconds),
+            genre: toText(audio.genre),
+            src: toText(audio.media?.url),
+        }
+        : undefined,
 
         content: {
             introduction: toText(post.introduction),

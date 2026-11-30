@@ -8,6 +8,7 @@ const API_ENDPOINTS = {
     categories: "/api/categories/",
     authors: "/api/authors/",
     events: "/api/events/",
+    highlights: "/api/highlights/",
     readers: {
         me: "/api/readers/me/",
         login: "/api/readers/login/",
@@ -78,6 +79,13 @@ export interface ApiMusicEvent {
     capacity?: number | null;
     spots_left?: number | null;
     status: string;
+}
+
+
+export interface ApiHighlight {
+    title: string;
+    link: string;
+    image: string;
 }
 
 export interface BlogPostLikeResponse {
@@ -187,6 +195,14 @@ export async function fetchMusicEvents(): Promise<ApiMusicEvent[]> {
     return getCollection(response);
 }
 
+// Fetch homepage highlights
+export async function fetchHighlights(): Promise<ApiHighlight[]> {
+    const response = await apiRequest<
+        ApiHighlight[] | ApiPaginatedResponse<ApiHighlight>
+    >(API_ENDPOINTS.highlights);
+
+    return getCollection(response);
+}
 
 // ============================================================
 // BLOG READER AUTHENTICATION

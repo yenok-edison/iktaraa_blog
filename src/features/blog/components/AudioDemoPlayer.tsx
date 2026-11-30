@@ -227,7 +227,7 @@ export const AudioDemoPlayer: React.FC<AudioDemoPlayerProps> = ({
             <Music className="w-3.5 h-3.5" />
           </span>
           <span className="text-[11px] font-bold uppercase tracking-wider text-rose-300">
-            Sound Lab Audio Demo
+            Sound for this blog
           </span>
         </div>
 

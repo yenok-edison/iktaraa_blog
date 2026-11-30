@@ -10,7 +10,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onGoHome, onCategorySelect }) => {
   return (
-    <footer className="bg-slate-900 text-slate-300 pt-16 pb-12 border-t border-slate-800">
+    <footer className="bg-[#231e59] text-slate-300 pt-16 pb-12 border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-800">
           {/* Col 1: Brand & Tagline with official logo */}
@@ -137,11 +137,11 @@ export const Footer: React.FC<FooterProps> = ({ onGoHome, onCategorySelect }) =>
         {/* Bottom copyright row */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} Iktaraa Digital Music Pvt. Ltd. All rights reserved.</p>
-          <div className="flex items-center gap-1 text-slate-400">
+          {/* <div className="flex items-center gap-1 text-slate-400">
             <span>Crafted with</span>
             <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
             <span>for musicians across the globe</span>
-          </div>
+          </div> */}
         </div>
       </div>
     </footer>
