@@ -1,4 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { useEventAuth } from '../context/EventAuthContext';
+import { applyForEventHost } from '../services/eventApi';
 import { EventItem, BookingRecord, UserAccount } from '../types/event';
 import {
   X,
@@ -252,6 +254,49 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const [activeTab, setActiveTab] = useState<Tab>(
     initialTab || (isHost ? 'events' : 'bookings')
   );
+  const { refreshHostProfile } = useEventAuth();
+  const [showHostApplication, setShowHostApplication] = useState(false);
+  const [organization, setOrganization] = useState('');
+  const [city, setCity] = useState('');
+  const [bio, setBio] = useState('');
+  const [hostApplicationLoading, setHostApplicationLoading] = useState(false);
+  const [hostApplicationError, setHostApplicationError] = useState('');
+  const [hostApplicationMessage, setHostApplicationMessage] = useState('');
+
+  const handleHostApplication = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setHostApplicationError('');
+    setHostApplicationMessage('');
+
+    if (!organization.trim() || !city.trim() || !bio.trim()) {
+      setHostApplicationError('Please complete all fields before submitting.');
+      return;
+    }
+
+    setHostApplicationLoading(true);
+    try {
+      await applyForEventHost({
+        organization: organization.trim(),
+        bio: bio.trim(),
+        city: city.trim(),
+      });
+      await refreshHostProfile();
+      setHostApplicationMessage('Your host application has been submitted for review. We will update your account after approval.');
+      setShowHostApplication(false);
+    } catch (error) {
+      setHostApplicationError(
+        error instanceof Error ? error.message : 'Unable to submit your application. Please try again.'
+      );
+    } finally {
+      setHostApplicationLoading(false);
+    }
+  };
+
+  const openHostApplication = () => {
+    setHostApplicationError('');
+    setHostApplicationMessage('');
+    setShowHostApplication(true);
+  };
 
   useEffect(() => {
     if (isOpen) setActiveTab(initialTab || (isHost ? 'events' : 'bookings'));
@@ -332,34 +377,21 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 Sign in to your Iktaraa profile
               </h3>
               <p className="mx-auto mt-1.5 max-w-xs text-xs leading-relaxed text-neutral-500">
-                See your events, booked passes and host settings in one place.
+                See your bookings and manage your Iktaraa account in one place.
               </p>
             </div>
 
-            <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenAuth('host');
-                }}
-                className={`flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-xs font-bold font-heading ${PRIMARY_BTN}`}
-              >
-                Sign in as Event Creator / Host
-                <ArrowRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenAuth('attendee');
-                }}
-                className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#231E59] text-xs font-bold text-white transition hover:bg-[#1a1645] active:scale-[0.98] font-heading"
-              >
-                Sign in as Ticket Purchaser
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenAuth();
+              }}
+              className={`flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-xs font-bold font-heading ${PRIMARY_BTN}`}
+            >
+              Sign In / Create Account
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </div>
@@ -520,6 +552,47 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
         {/* ───── Body ───── */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-7">
+          {hostApplicationMessage && (
+            <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+              {hostApplicationMessage}
+            </div>
+          )}
+
+          {showHostApplication && (
+            <section className="mb-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div>
+                  <h4 className="text-base font-black text-[#231E59] font-heading">Become a Verified Host</h4>
+                  <p className="mt-1 text-xs leading-relaxed text-neutral-500">Tell us about your organisation and event activities. Our team will review your application.</p>
+                </div>
+                <button type="button" onClick={() => setShowHostApplication(false)} aria-label="Close host application" className="rounded-lg p-2 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <form onSubmit={handleHostApplication} className="space-y-3">
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-neutral-700">Organisation / artist name</span>
+                  <input value={organization} onChange={(e) => setOrganization(e.target.value)} required maxLength={255} placeholder="Your organisation or artist name" className="h-11 w-full rounded-xl border border-neutral-200 px-3 text-sm outline-none focus:border-[#E34060]" />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-neutral-700">City</span>
+                  <input value={city} onChange={(e) => setCity(e.target.value)} required maxLength={120} placeholder="Your city" className="h-11 w-full rounded-xl border border-neutral-200 px-3 text-sm outline-none focus:border-[#E34060]" />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-xs font-semibold text-neutral-700">About you / your events</span>
+                  <textarea value={bio} onChange={(e) => setBio(e.target.value)} required rows={4} placeholder="Describe your experience, events or creative work..." className="w-full rounded-xl border border-neutral-200 p-3 text-sm outline-none focus:border-[#E34060]" />
+                </label>
+                {hostApplicationError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{hostApplicationError}</p>}
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                  <button type="button" onClick={() => setShowHostApplication(false)} className="h-10 rounded-xl border border-neutral-200 px-4 text-xs font-bold text-neutral-600">Cancel</button>
+                  <button type="submit" disabled={hostApplicationLoading} className={`h-10 rounded-xl px-5 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-60 ${PRIMARY_BTN}`}>
+                    {hostApplicationLoading ? 'Submitting...' : 'Submit for Review'}
+                  </button>
+                </div>
+              </form>
+            </section>
+          )}
+
           {/* MY EVENTS */}
           {activeTab === 'events' && (
             <section className="space-y-4">
@@ -547,7 +620,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     </button>
                   </div>
                 </div>
-              ) : (
+              // ) : (
+              ) : !showHostApplication && (
+                // <div className="rounded-2xl border border-amber-200
                 <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-rose-50 p-5 sm:p-6">
                   <h4 className="text-sm font-black text-[#231E59] font-heading">
                     Host your own events
@@ -558,10 +633,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   </p>
                   <button
                     type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenAuth('host');
-                    }}
+                    onClick={openHostApplication}
                     className={`mt-4 h-10 cursor-pointer rounded-xl px-4 text-xs font-bold font-heading ${PRIMARY_BTN}`}
                   >
                     Become a Verified Host
@@ -617,7 +689,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 <InfoTile
                   icon={User}
                   label="Account type"
-                  value={isHost ? 'Event Creator / Host' : 'Ticket Purchaser'}
+                  value={isHost ? 'Event Creator / Host' : 'Iktaraa Member'}
                 />
                 <InfoTile icon={User} label="Full name" value={currentUser.name} />
                 <InfoTile icon={Mail} label="Email" value={currentUser.email} mono />
@@ -650,7 +722,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 )}
               </div>
 
-              {!isHost && (
+              {!isHost && !showHostApplication && (
                 <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-rose-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h5 className="flex items-center gap-1.5 text-xs font-black text-[#231E59] font-heading">
@@ -663,10 +735,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenAuth('host');
-                    }}
+                    onClick={openHostApplication}
                     className={`h-10 shrink-0 cursor-pointer rounded-xl px-4 text-xs font-bold font-heading ${PRIMARY_BTN}`}
                   >
                     Verify &amp; Become Host

@@ -80,7 +80,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section
-      className="relative overflow-hidden text-white py-6 sm:py-8 lg:py-10"
+      className="relative overflow-hidden text-white py-4 sm:py-5 lg:py-6"
       style={{
         background: `
           linear-gradient(145deg, #172D49 0%, #251B43 48%, #10172F 100%)
@@ -142,28 +142,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Heading */}
-        <div className="mx-auto mb-6 max-w-3xl text-center sm:mb-7 lg:mb-8">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#78DED5]/25 bg-white/[0.07] px-3.5 py-1.5 shadow-lg shadow-black/10 backdrop-blur-md">
+        <div className="mx-auto mb-3 max-w-3xl text-center sm:mb-4 lg:mb-5">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#78DED5]/25 bg-white/[0.07] px-3 py-1 shadow-lg shadow-black/10 backdrop-blur-md">
             <span className="h-1.5 w-1.5 rounded-full bg-[#78DED5] shadow-[0_0_10px_rgba(120,222,213,0.8)]" />
             <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-[#A5EEE5] sm:text-[10px] sm:tracking-[0.3em]">
               Discover · Experience · Connect
             </p>
           </div>
 
-          <h1 className="whitespace-nowrap text-3xl font-black uppercase leading-tight tracking-[-0.04em] text-white drop-shadow-[0_5px_25px_rgba(0,0,0,0.3)] sm:text-4xl lg:text-5xl">
+          <h1 className="whitespace-nowrap text-2xl font-black uppercase leading-tight tracking-[-0.04em] text-white drop-shadow-[0_5px_25px_rgba(0,0,0,0.3)] sm:text-3xl lg:text-4xl">
             IKTARAA
             <span className="ml-2 inline bg-gradient-to-r from-[#E9DCEB] via-white to-[#A5EEE5] bg-clip-text font-light tracking-[0.04em] text-transparent sm:ml-3">
               EVENTS
             </span>
           </h1>
 
-          <div className="mx-auto mt-3 flex items-center justify-center gap-2">
+          <div className="mx-auto mt-2 flex items-center justify-center gap-2">
             <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#E34060]" />
             <span className="h-1 w-7 rounded-full bg-[#E34060] shadow-[0_0_12px_rgba(227,64,96,0.55)]" />
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#E34060]" />
           </div>
 
-          <p className="mx-auto mt-3 max-w-lg px-4 text-xs leading-6 text-white/75 sm:text-sm">
+          <p className="mx-auto mt-2 max-w-lg px-4 text-xs leading-5 text-white/75 sm:text-sm">
             Discover extraordinary musical experiences, creative gatherings and
             inspiring events. Find your next unforgettable experience with Iktaraa.
           </p>
@@ -197,7 +197,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           }}
           style={{ perspective: '1200px' }}
         >
-          <div className="relative h-[220px] sm:h-[265px] lg:h-[290px]">
+          <div className="relative h-[180px] sm:h-[210px] lg:h-[230px]">
             {visibleSlides.map(({ event, index, position }) => {
               const distance = Math.abs(position);
               const isActive = position === 0;
@@ -217,7 +217,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     isActive ? `View ${event.title}` : `Show ${event.title}`
                   }
                   aria-current={isActive ? 'true' : undefined}
-                  className="hero-card group absolute top-1/2 left-1/2 w-[78%] sm:w-[52%] lg:w-[38%] max-w-[400px] aspect-[16/10] rounded-2xl overflow-hidden text-left cursor-pointer transition-all duration-700 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54D6CB] focus-visible:ring-offset-4 focus-visible:ring-offset-[#172D49]"
+                  className="hero-card group absolute top-1/2 left-1/2 w-[70%] sm:w-[46%] lg:w-[32%] max-w-[330px] aspect-[16/10] rounded-2xl overflow-hidden text-left cursor-pointer transition-all duration-700 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54D6CB] focus-visible:ring-offset-4 focus-visible:ring-offset-[#172D49]"
                   style={{
                     transform: `translate(-50%, -50%) translateX(${
                       position * 76
@@ -318,7 +318,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Controls */}
           {totalSlides > 1 && (
-            <div className="relative z-30 mt-3 sm:mt-4 flex flex-col items-center gap-2.5">
+            <div className="relative z-30 mt-2 sm:mt-3 flex flex-col items-center gap-2">
               <div className="flex items-center justify-center gap-3 sm:gap-4">
                 <button
                   type="button"
@@ -367,7 +367,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   }}
                 />
               </div>
-
             </div>
           )}
         </div>

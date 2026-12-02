@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -6,7 +5,6 @@ import {
   RotateCcw,
   ChevronDown,
   ChevronUp,
-  MapPin,
   ArrowRight,
 } from 'lucide-react';
 
@@ -16,6 +14,7 @@ import type {
 } from '../types/event';
 
 import { SITE_METADATA } from '../data/site';
+import { CitySelect } from './CitySelect';
 import { apiRequest } from '../../../shared/services/api';
 
 interface EventFiltersProps {
@@ -122,6 +121,9 @@ export const EventFilters: React.FC<EventFiltersProps> = ({
 
   // Category selection
   const isAllCategories = criteria.category === 'All';
+
+  // Location quick options come from the site config; the first one is the default.
+  const baseCities: readonly string[] = SITE_METADATA.cities;
 
   return (
     <div className="w-full overflow-hidden rounded-2xl border border-white/70 bg-white/80 backdrop-blur-xl shadow-[0_8px_30px_rgba(35,30,89,0.07)]">
@@ -277,27 +279,12 @@ export const EventFilters: React.FC<EventFiltersProps> = ({
 
           <SectionLabel>Location</SectionLabel>
 
-          <div className="relative">
-
-            <MapPin className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400" />
-
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400" />
-
-            <select
-              value={criteria.city}
-              onChange={(e) =>
-                onUpdateCriteria({ city: e.target.value })
-              }
-              className="w-full h-10 appearance-none bg-neutral-50 border border-neutral-200 rounded-lg pl-9 pr-9 text-xs font-semibold text-neutral-700 outline-none focus:ring-2 focus:ring-[#23A2B3]/40 focus:border-[#23A2B3] transition-all cursor-pointer"
-            >
-              {SITE_METADATA.cities.map((city) => (
-                <option key={city} value={city}>
-                  {city}
-                </option>
-              ))}
-            </select>
-
-          </div>
+          <CitySelect
+            value={criteria.city}
+            onChange={(city: string) => onUpdateCriteria({ city })}
+            quickOptions={baseCities}
+            defaultValue={baseCities[0] ?? ''}
+          />
         </section>
 
         <div className="h-px bg-neutral-100" />

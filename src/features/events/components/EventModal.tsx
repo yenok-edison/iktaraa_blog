@@ -30,6 +30,7 @@ import {
   fetchEventCategories,
 } from "../services/eventApi";
 import { mapPlatformEvent } from "../hooks/useEvents";
+import { CitySelect } from "./CitySelect";
 
 // interface EventModalProps {
 //   events: EventItem[];
@@ -1448,7 +1449,7 @@ export interface EventLanguageItem {
                         />
                       </Field>
 
-                      <Field label="Address">
+                      <Field label="Address" required>
                         <input
                           type="text"
                           value={address}
@@ -1460,21 +1461,21 @@ export interface EventLanguageItem {
                     </>
                   )}
 
-                  <Field label="City" required>
-                    <SelectWrap>
-                      <select
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        className={`${CONTROL} appearance-none pr-10 font-semibold`}
-                      >
-                        {CITIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                    </SelectWrap>
-                  </Field>
+                  {/* Not wrapped in <Field>/<label>: a label would forward clicks inside the list to the trigger button */}
+                  <div className="sm:col-span-2">
+                    <span className="mb-1.5 block text-xs font-semibold text-neutral-700">
+                      City<span className="ml-0.5 text-[#E34060]">*</span>
+                    </span>
+                    <CitySelect
+                      value={city}
+                      onChange={(c: string) => setCity(c)}
+                      quickOptions={CITIES}
+                      defaultValue=""
+                      size="md"
+                      allowClear={false}
+                      placeholder="Select a city"
+                    />
+                  </div>
 
                   <Field
                     label="Event languages"
