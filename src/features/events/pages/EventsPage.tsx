@@ -257,6 +257,7 @@ export default function EventsPage() {
             event={activeEvent}
             onBack={handleBackToHome}
             onProceedToBooking={handleProceedToBooking}
+            onSelectEvent={handleSelectEvent}
           />
         )}
       </main>
@@ -308,12 +309,13 @@ export default function EventsPage() {
           setIsProfileModalOpen(false);
           handleSelectEvent(eventId);
         }}
-        onDeleteEvent={(id) => {
-          deleteEvent(id);
+        onDeleteEvent={async (id) => {
+          await deleteEvent(id);
+
           addToast({
-            type: 'info',
-            title: 'Event Removed',
-            message: 'The event has been removed from your profile and catalog.',
+            type: 'success',
+            title: 'Event Deleted',
+            message: 'The event has been permanently deleted.',
           });
         }}
         onLogout={() => {
@@ -361,12 +363,13 @@ export default function EventsPage() {
 
             setIsHostModalOpen(false);
           }}
-          onDeleteEvent={(id) => {
-            deleteEvent(id);
+          onDeleteEvent={async (id) => {
+            await deleteEvent(id);
+
             addToast({
-              type: 'info',
-              title: 'Event Removed',
-              message: 'The event has been unlisted from the platform.',
+              type: 'success',
+              title: 'Event Deleted',
+              message: 'The event has been permanently deleted.',
             });
           }}
           currentUser={currentUser}

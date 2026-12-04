@@ -31,7 +31,8 @@ interface UserProfileModalProps {
   onOpenAuth: (role?: 'host' | 'attendee') => void;
   onOpenCreateEvent: () => void;
   onSelectEvent: (eventId: string) => void;
-  onDeleteEvent: (eventId: string) => void;
+  // onDeleteEvent: (eventId: string) => void;
+  onDeleteEvent: (eventId: string) => Promise<void>;
   onLogout: () => void;
   initialTab?: 'events' | 'bookings' | 'profile';
 }

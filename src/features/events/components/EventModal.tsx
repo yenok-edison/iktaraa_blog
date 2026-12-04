@@ -50,7 +50,8 @@ interface EventModalProps {
     payload: EventFormPayload
   ) => Promise<void>;
   editingEvent?: EventItem | null;
-  onDeleteEvent: (eventId: string) => void;
+  // onDeleteEvent: (eventId: string) => void;
+  onDeleteEvent: (eventId: string) => Promise<void>;
   currentUser: UserAccount | null;
   onOpenAuth: () => void;
 }
@@ -374,8 +375,11 @@ export interface EventLanguageItem {
     }) => {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'create'>('dashboard');
   const [filterOnlyMine, setFilterOnlyMine] = useState(false);
+  // const [hostEventFilter, setHostEventFilter] = useState<
+  //   'all' | 'published' | 'unpublished'
+  // >('all');
   const [hostEventFilter, setHostEventFilter] = useState<
-    'all' | 'published' | 'unpublished'
+    'all' | 'active' | 'inactive' | 'rejected' | 'finished'
   >('all');
   const [selectedEditingEvent, setSelectedEditingEvent] =
     useState<EventItem | null>(editingEvent);
@@ -888,22 +892,59 @@ export interface EventLanguageItem {
   }, [visibleEvents]);
 
   const filteredHostEvents = useMemo(() => {
-    if (hostEventFilter === 'published') {
-      return visibleEvents.filter((event) => event.status === 'published');
-    }
+    const now = Date.now();
 
-    if (hostEventFilter === 'unpublished') {
-      return visibleEvents.filter((event) => event.status !== 'published');
-    }
+    return visibleEvents.filter((event) => {
+      const endTime = event.endDatetime
+      ? new Date(event.endDatetime).getTime()
+      : NaN;
 
-    return visibleEvents;
+      // Invalid or missing end date: don't classify as finished.
+      const isFinished = Number.isFinite(endTime) && endTime < now;
+
+      if (hostEventFilter === 'all') return true;
+
+      if (hostEventFilter === 'finished') {
+        return isFinished;
+      }
+
+      // Finished events should not appear in other filters.
+      if (isFinished) return false;
+
+      if (hostEventFilter === 'active') {
+        return event.status === 'published';
+      }
+
+      if (hostEventFilter === 'inactive') {
+        return !['published', 'rejected'].includes(event.status ?? '');
+      }
+
+      if (hostEventFilter === 'rejected') {
+        return event.status === 'rejected';
+      }
+
+      return true;
+    });
   }, [visibleEvents, hostEventFilter]);
 
   const handleConfirmDelete = useCallback(
-    (id: string) => {
-      onDeleteEvent(id);
-      setHostEvents((previous) => previous.filter((item) => item.id !== id));
-      setPendingDeleteId(null);
+    async (id: string) => {
+      try {
+        await onDeleteEvent(id);
+
+        setHostEvents((previous) =>
+          previous.filter((item) => item.id !== id)
+        );
+
+        setPendingDeleteId(null);
+      } catch (error) {
+        console.error("Failed to delete event:", error);
+        alert(
+          error instanceof Error
+            ? error.message
+            : "Unable to delete this event."
+        );
+      }
     },
     [onDeleteEvent]
   );
@@ -1115,8 +1156,10 @@ export interface EventLanguageItem {
                 <div className="flex flex-wrap gap-2">
                   {([
                     { value: 'all', label: 'All events' },
-                    { value: 'published', label: 'Published' },
-                    { value: 'unpublished', label: 'Unpublished' },
+                    { value: 'active', label: 'Active' },
+                    { value: 'inactive', label: 'Inactive' },
+                    { value: 'rejected', label: 'Rejected' },
+                    { value: 'finished', label: 'Finished' },
                   ] as const).map((tab) => (
                     <button
                       key={tab.value}

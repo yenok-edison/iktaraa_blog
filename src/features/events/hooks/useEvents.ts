@@ -117,7 +117,7 @@ export const useEvents = (currentUser: UserAccount | null) => {
   // const [events, setEvents] = useState<EventItem[]>(INITIAL_EVENTS);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [promos] = useState(HERO_PROMOS);
-  const [bookings, setBookings] = useState<BookingRecord[]>(INITIAL_USER_BOOKINGS);
+  const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedEventId, setSelectedEventId] = useState<string>('kathaipomaa-10');
   const [criteria, setCriteria] = useState<EventFilterCriteria>(DEFAULT_FILTER_CRITERIA);
@@ -136,10 +136,8 @@ export const useEvents = (currentUser: UserAccount | null) => {
 
       try {
         const savedBookings = await eventApi.getBookings();
-
-        if (savedBookings.length > 0) {
-          setBookings(savedBookings);
-        }
+        setBookings(savedBookings);
+        
       } catch (error) {
         console.error("Failed to load bookings:", error);
       } finally {

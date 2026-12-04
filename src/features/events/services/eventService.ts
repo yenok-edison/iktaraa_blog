@@ -1,5 +1,5 @@
 import { EventItem, EventFilterCriteria, BookingRecord } from '../types/event';
-import { eventApi } from './eventApi';
+import { eventApi, deleteHostEvent } from './eventApi';
 import { eventAdapter } from './eventAdapter';
 
 export const eventService = {
@@ -42,8 +42,12 @@ export const eventService = {
     allEvents: EventItem[],
     eventId: string
   ): Promise<EventItem[]> => {
+    await deleteHostEvent(eventId);
+
     const updated = allEvents.filter((e) => e.id !== eventId);
+
     await eventApi.saveEvents(updated);
+
     return updated;
   },
 

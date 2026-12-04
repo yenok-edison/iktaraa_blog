@@ -40,7 +40,7 @@ export const eventApi = {
   },
 
   getBookings: async (): Promise<BookingRecord[]> => {
-    return getFromStorage(BOOKINGS_CACHE_KEY, INITIAL_USER_BOOKINGS);
+    return getFromStorage(BOOKINGS_CACHE_KEY, []);
   },
 
   saveBookings: async (bookings: BookingRecord[]): Promise<boolean> => {
@@ -266,7 +266,17 @@ async function eventPlatformRequest<T>(
     );
   }
 
-  return response.json() as Promise<T>;
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  const contentType = response.headers.get("content-type");
+
+  if (contentType?.includes("application/json")) {
+    return response.json() as Promise<T>;
+  }
+
+  return undefined as T;
 }
 
 
@@ -631,4 +641,15 @@ export async function updateHostEvent(
   }
 
   return response.json() as Promise<EventPlatformItem>;
+}
+
+export async function deleteHostEvent(
+  eventId: string | number
+): Promise<void> {
+  await eventPlatformRequest<void>(
+    `/host/manage/${eventId}/`,
+    {
+      method: "DELETE",
+    }
+  );
 }

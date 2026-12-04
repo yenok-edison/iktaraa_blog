@@ -77,7 +77,7 @@ export const TrustCredibilitySection: React.FC = () => {
 
         {/* Patron Testimonials & Stat Ribbons */}
         <div className="bg-white/5 border border-white/10 rounded-3xl p-5 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
+          {/* <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
             <div className="flex -space-x-2 shrink-0">
               {['/src/assets/images/event_story_coffee_1794043988015.jpg', '/src/assets/images/hero_acoustic_live_1794043985230.jpg', '/src/assets/images/promo_instruments_studio_1794043985261.jpg'].map((img, i) => (
                 <img
@@ -100,7 +100,7 @@ export const TrustCredibilitySection: React.FC = () => {
                 Loved by <strong>45,000+</strong> listeners across Chennai, Bengaluru & Mumbai
               </p>
             </div>
-          </div>
+          </div> */}
 
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-semibold text-neutral-200">
             <span className="flex items-center gap-1.5">

@@ -718,7 +718,7 @@ export const INITIAL_USER_BOOKINGS: BookingRecord[] = [
     convenienceFee: 70,
     totalAmount: 2417,
     customerName: 'Yenok Kumar',
-    customerEmail: 'yenok@iktaraa.com',
+    customerEmail: '@iktaraa.com',
     customerPhone: '+91 98401 23456',
     paymentMethod: 'UPI',
     paymentId: 'pay_UPI_984201772',

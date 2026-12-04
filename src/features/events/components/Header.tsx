@@ -119,7 +119,7 @@ export const Header: React.FC<HeaderProps> = ({
                 </div>
                 <div className="flex flex-col text-left">
                   <span className="text-xs font-bold text-[#231E59] group-hover:text-[#E34060] transition-colors font-heading leading-tight">
-                    Account & Profile
+                    Profile
                   </span>
                   <span className="text-[9px] text-neutral-500 font-medium">
                     Host or Purchaser
