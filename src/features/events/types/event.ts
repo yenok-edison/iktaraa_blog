@@ -79,6 +79,7 @@ export interface EventItem {
   originalPrice?: number;
   image: string;
   coverImage?: string;
+  listingImage?: string;
   audioSampleUrl?: string;
   audioSampleTitle?: string;
   isSellingFast?: boolean;

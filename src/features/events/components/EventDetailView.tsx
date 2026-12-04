@@ -30,7 +30,11 @@ import {
   CalendarCheck,
 } from 'lucide-react';
 
-import { fetchEventPlatformEvent } from "../services/eventApi";
+import {
+  fetchEventPlatformEvent,
+  fetchEventPlatformEvents,
+} from "../services/eventApi";
+
 import type { EventPlatformItem } from "../services/eventApi";
 
 interface EventDetailViewProps {
@@ -43,6 +47,7 @@ interface EventDetailViewProps {
     selectedAddOns: string[],
     addOnsTotal: number
   ) => void;
+  onSelectEvent: (eventId: string) => void;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -68,6 +73,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
   event,
   onBack,
   onProceedToBooking,
+  onSelectEvent,
 }) => {
   const [selectedTier, setSelectedTier] = useState<TicketTier>(event.ticketTiers[0]);
   const [ticketQuantity, setTicketQuantity] = useState<number>(1);
@@ -77,6 +83,9 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
   const [apiEvent, setApiEvent] = useState<EventPlatformItem | null>(null);
   const [apiEventLoading, setApiEventLoading] = useState(false);
   const [now, setNow] = useState<number>(() => Date.now());
+
+  const [relatedEvents, setRelatedEvents] = useState<EventPlatformItem[]>([]);
+  const [relatedEventsLoading, setRelatedEventsLoading] = useState(false);
 
   const displayEvent: EventItem = apiEvent
     ? {
@@ -114,6 +123,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
         isoDate: apiEvent.start_datetime,
         image: apiEvent.cover_image || event.image,
         coverImage: apiEvent.cover_image || event.coverImage,
+        listingImage: apiEvent.listing_image  || event.listingImage,
         ticketTiers: event.ticketTiers.map((tier, index) => ({
           ...tier,
           price: Number(apiEvent.price || 0),
@@ -134,6 +144,51 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
       setTicketQuantity(1);
     }
   }, [apiEvent]);
+
+  useEffect(() => {
+    if (!apiEvent?.host_name) {
+      setRelatedEvents([]);
+      return;
+    }
+
+    let isActive = true;
+
+    const loadRelatedEvents = async () => {
+      setRelatedEventsLoading(true);
+
+      try {
+        const allEvents = await fetchEventPlatformEvents();
+
+        const hostName = apiEvent.host_name.trim().toLowerCase();
+
+        const filtered = allEvents.filter(
+          (item) =>
+            item.slug !== apiEvent.slug &&
+            item.host_name?.trim().toLowerCase() === hostName
+        );
+
+        if (isActive) {
+          setRelatedEvents(filtered);
+        }
+      } catch (error) {
+        console.error("Failed to load related events:", error);
+
+        if (isActive) {
+          setRelatedEvents([]);
+        }
+      } finally {
+        if (isActive) {
+          setRelatedEventsLoading(false);
+        }
+      }
+    };
+
+    loadRelatedEvents();
+
+    return () => {
+      isActive = false;
+    };
+  }, [apiEvent?.host_name, apiEvent?.slug]);
 
   useEffect(() => {
     if (!event?.slug) {
@@ -680,7 +735,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
             </section>
 
             {/* Host */}
-            <section id="host" className={SECTION_CARD}>
+            {/* <section id="host" className={SECTION_CARD}>
               <SectionTitle title="Hosted by" />
 
               <div className="flex items-start gap-4">
@@ -711,36 +766,71 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
                 </div>
               </div>
 
-              <dl className="mt-5 grid grid-cols-3 divide-x divide-neutral-200 rounded-lg border border-neutral-200 bg-neutral-50">
-                <div className="py-3 text-center">
-                  <dt className="text-xs text-neutral-500 flex items-center justify-center gap-1">
-                    <CalendarCheck className="w-3.5 h-3.5" />
-                    Past editions
-                  </dt>
-                  <dd className="text-lg font-bold text-[#231E59] font-heading tabular-nums mt-0.5">
-                    {displayEvent.host.eventsCount}
-                  </dd>
+            </section> */}
+            {/* Hosted by */}
+            <section id="host" className={`${SECTION_CARD} overflow-hidden !p-0`}>
+              <div className="bg-gradient-to-r from-[#231E59] to-[#343078] px-5 sm:px-6 py-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/60">
+                      Meet the organiser
+                    </p>
+                    <h2 className="text-xl font-bold text-white font-heading mt-1">
+                      Hosted by
+                    </h2>
+                  </div>
+
+                  <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center">
+                    <Users className="w-5 h-5 text-[#78DED5]" />
+                  </div>
                 </div>
-                <div className="py-3 text-center">
-                  <dt className="text-xs text-neutral-500 flex items-center justify-center gap-1">
-                    <Users className="w-3.5 h-3.5" />
-                    Followers
-                  </dt>
-                  <dd className="text-lg font-bold text-[#231E59] font-heading tabular-nums mt-0.5">
-                    {(displayEvent.host.followersCount / 1000).toFixed(1)}k
-                  </dd>
+              </div>
+
+              <div className="p-5 sm:p-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#E34060] to-[#8B286B] text-white flex items-center justify-center text-2xl font-black font-heading shrink-0 shadow-lg shadow-[#E34060]/15">
+                    {(displayEvent.host.name || "?").charAt(0).toUpperCase()}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg font-bold text-[#231E59] font-heading">
+                        {displayEvent.host.name}
+                      </h3>
+
+                      {displayEvent.host.verified && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Verified Host
+                        </span>
+                      )}
+                    </div>
+
+                    {displayEvent.host.role && (
+                      <p className="text-sm text-[#1B8795] font-semibold mt-1">
+                        {displayEvent.host.role}
+                      </p>
+                    )}
+
+                    {displayEvent.host.bio ? (
+                      <p className="text-sm text-neutral-600 leading-6 mt-3">
+                        {displayEvent.host.bio}
+                      </p>
+                    ) : (
+                      <p className="text-sm text-neutral-500 mt-2">
+                        Bringing people together through memorable experiences.
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <div className="py-3 text-center">
-                  <dt className="text-xs text-neutral-500 flex items-center justify-center gap-1">
-                    <Star className="w-3.5 h-3.5" />
-                    Rating
-                  </dt>
-                  <dd className="text-lg font-bold text-[#231E59] font-heading tabular-nums mt-0.5">
-                    {displayEvent.host.rating}
-                  </dd>
+
+                <div className="mt-5 pt-4 border-t border-neutral-100 flex items-center gap-2 text-xs text-neutral-500">
+                  <ShieldCheck className="w-4 h-4 text-[#1B8795]" />
+                  Organised with care for every attendee
                 </div>
-              </dl>
+              </div>
             </section>
+            
 
             {/* Tags */}
             {displayEvent.tags && displayEvent.tags.length > 0 && (
@@ -999,6 +1089,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
           </div>
         </div>
       </div>
+      
 
       {/* ───────────── Mobile sticky booking bar ───────────── */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-neutral-200">

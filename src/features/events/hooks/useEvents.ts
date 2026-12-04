@@ -79,6 +79,7 @@ export const mapPlatformEvent = (event: PlatformEvent): EventItem => {
     price: Number(event.price || 0),
     image: event.cover_image || "",
     coverImage: event.cover_image || undefined,
+    listingImage: event.listing_image  || undefined,
     interestedCount: 0,
     capacity: event.capacity || 0,
     bookedCount: event.reserved_seats || 0,

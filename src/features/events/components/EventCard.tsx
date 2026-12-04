@@ -36,7 +36,7 @@ export const EventCard: React.FC<EventCardProps> = ({
     >
 
       {/* FULL COVER EVENT IMAGE */}
-      <div className="absolute inset-0 overflow-hidden">
+      {/* <div className="absolute inset-0 overflow-hidden">
 
         <img
           src={event.image || undefined}
@@ -45,9 +45,21 @@ export const EventCard: React.FC<EventCardProps> = ({
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
         />
 
-        {/* Image Overlay */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/90" />
 
+      </div> */}
+
+      {/* FULL COVER EVENT IMAGE */}
+      <div className="absolute inset-0 overflow-hidden">
+        <img
+          src={event.listingImage || event.image || undefined}
+          alt={event.title}
+          loading="lazy"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+        />
+
+        {/* Image Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/90" />
       </div>
 
       {/* TOP GLASS BADGES */}

@@ -90,6 +90,7 @@ export interface EventFormPayload {
   capacity: number;
   languages: number[];
   cover_image: File | null;
+  listing_image: File | null;
 }
 
 const slugify = (text: string) =>
@@ -519,6 +520,11 @@ export interface EventLanguageItem {
   const [uploadError, setUploadError] = useState('');
   const [isDragging, setIsDragging] = useState(false);
 
+    // Listing image
+  const [listingImageFile, setListingImageFile] = useState<File | null>(null);
+  const [listingImagePreview, setListingImagePreview] = useState<string | null>(null);
+  const [listingImageError, setListingImageError] = useState('');
+
   const isLoggedIn = !!currentUser;
   const nowLocal = useMemo(() => toLocalInput(new Date()), []);
 
@@ -566,6 +572,37 @@ export interface EventLanguageItem {
     setSelectedImage(DEFAULT_COVER);
   };
 
+  const handleListingImage = (file: File) => {
+    setListingImageError('');
+
+    if (!ALLOWED_COVER_TYPES.includes(file.type)) {
+      setListingImageError('Please upload a JPG, PNG or WebP image.');
+      return;
+    }
+
+    if (file.size > MAX_COVER_SIZE_MB * 1024 * 1024) {
+      setListingImageError(
+        `The image is too large. Maximum size is ${MAX_COVER_SIZE_MB} MB.`
+      );
+      return;
+    }
+
+    const preview = URL.createObjectURL(file);
+
+    setListingImageFile(file);
+    setListingImagePreview(preview);
+  };
+
+  const handleRemoveListingImage = () => {
+    if (listingImagePreview?.startsWith('blob:')) {
+      URL.revokeObjectURL(listingImagePreview);
+    }
+
+    setListingImageFile(null);
+    setListingImagePreview(null);
+    setListingImageError('');
+  };
+
   const resetForm = () => {
     setTitle('');
     setShortDescription('');
@@ -584,6 +621,7 @@ export interface EventLanguageItem {
     setBookingStart('');
     setBookingEnd('');
     handleRemoveCover();
+    handleRemoveListingImage();
     setFormError('');
     setSelectedLanguageIds([]);
     setBookingEnd('');
@@ -661,6 +699,9 @@ export interface EventLanguageItem {
         setCoverFile(null);
         setPreviewUrl(null);
         setSelectedImage(event.cover_image || DEFAULT_COVER);
+        setListingImageFile(null);
+        setListingImagePreview(event.listing_image || null);
+        setListingImageError('');
 
       } catch (err) {
         if (!cancelled) {
@@ -797,6 +838,7 @@ export interface EventLanguageItem {
         capacity: Number(capacity),
         languages: selectedLanguageIds,
         cover_image: cover,
+        listing_image: listingImageFile,
       };
 
       if (isEditing && selectedEditingEvent) {
@@ -1747,6 +1789,69 @@ export interface EventLanguageItem {
                       })}
                     </div>
                   </div> */}
+                </div>
+              </FormSection>
+
+              {/* 5. Listing image */}
+              <FormSection
+                index={5}
+                title="Listing image"
+                description="This image appears on event cards and the events listing page"
+              >
+                <div className="space-y-3">
+                  {listingImagePreview ? (
+                    <div className="relative overflow-hidden rounded-xl border border-neutral-200">
+                      <img
+                        src={listingImagePreview}
+                        alt="Listing image preview"
+                        className="h-48 w-full object-cover"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={handleRemoveListingImage}
+                        className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-lg bg-white text-rose-600 shadow-md hover:bg-rose-50"
+                        aria-label="Remove listing image"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 px-4 py-8 text-center transition hover:border-[#E34060] hover:bg-rose-50/30">
+                      <UploadCloud className="mb-2 h-8 w-8 text-[#23A2B3]" />
+
+                      <span className="text-sm font-bold text-[#231E59]">
+                        Upload listing image
+                      </span>
+
+                      <span className="mt-1 text-[11px] text-neutral-500">
+                        JPG, PNG or WebP · Maximum 5 MB
+                      </span>
+
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleListingImage(file);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                  )}
+
+                  {listingImageFile && (
+                    <p className="text-xs text-neutral-500">
+                      Selected: {listingImageFile.name}
+                    </p>
+                  )}
+
+                  {listingImageError && (
+                    <p role="alert" className="text-xs text-red-600">
+                      {listingImageError}
+                    </p>
+                  )}
                 </div>
               </FormSection>
             </div>

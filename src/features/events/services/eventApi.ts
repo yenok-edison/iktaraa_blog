@@ -123,6 +123,7 @@ export interface EventPlatformItem {
   booking_full: boolean;
   status: string;
   cover_image: string | null;
+  listing_image: string | null;
   host_name: string;
   created_at: string;
 }
@@ -487,6 +488,10 @@ export async function createHostEvent(
     formData.append("cover_image", payload.cover_image);
   }
 
+  if (payload.listing_image) {
+    formData.append("listing_image", payload.listing_image);
+  }
+
   const response = await fetch(`${EVENT_PLATFORM_URL}/host/manage/`, {
     method: "POST",
     headers: {
@@ -582,6 +587,10 @@ export async function updateHostEvent(
 
   if (payload.cover_image) {
     formData.append("cover_image", payload.cover_image);
+  }
+
+  if (payload.listing_image) {
+    formData.append("listing_image", payload.listing_image);
   }
 
   // Include the category when the form payload contains it.
