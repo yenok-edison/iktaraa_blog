@@ -798,6 +798,9 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
 
 
             {/* Audio demo preview if present */}
+            {post.audioSnippet && (
+              <AudioDemoPlayer key={post.id} compact={false} />
+            )}
             {/* {post.audioSnippet && (
               <AudioDemoPlayer key={post.id} snippet={post.audioSnippet} compact={false} />
             )} */}
