@@ -798,9 +798,9 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
 
 
             {/* Audio demo preview if present */}
-            {post.audioSnippet && (
+            {/* {post.audioSnippet && (
               <AudioDemoPlayer key={post.id} snippet={post.audioSnippet} compact={false} />
-            )}
+            )} */}
           </aside>
 
           {/* ============================================================= */}
@@ -957,7 +957,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
                     )}
 
                     {/* Gear Specs Table */}
-                    {section.specs && (
+                    {/* {section.specs && (
                       <div className="rounded-xl overflow-hidden border border-slate-200 text-xs sm:text-sm">
                         <div className="bg-slate-100 px-4 py-2.5 font-bold text-slate-700">
                           Acoustic & Tonewood Specifications
@@ -974,7 +974,7 @@ export const BlogDetailView: React.FC<BlogDetailViewProps> = ({
                           ))}
                         </div>
                       </div>
-                    )}
+                    )} */}
                   </section>
                 ))}
 
